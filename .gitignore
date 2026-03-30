@@ -1,0 +1,21 @@
+# Python / Jupyter
+__pycache__/
+*.ipynb_checkpoints
+.ipynb_checkpoints/
+*.py[cod]
+*$py.class
+
+# Logs & Temporary Files
+logs/
+*.log
+test_log*.txt
+excel_cikti.txt
+R515B_ML_SMOGN_Analiz_çalıştırıldı.ipynb
+R515B_ML_SMOGN_Analiz_sonuc.ipynb
+test_notebook.py
+inspect_data.py
+generate_notebook.py
+
+# OS Files
+.DS_Store
+Thumbs.db

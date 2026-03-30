@@ -1,0 +1,2188 @@
+
+=== SAYFA 1 ===
+Increasing the prediction efficacy of the thermodynamic properties of 
+R515B refrigerant with machine learning algorithms using SMOGN data 
+augmentation method
+
+Melike Siseci Cesmeli
+
+Burdur Mehmet Akif Ersoy University, Bucak Faculty of Computer and Informatics, Department of Software Engineering, Burdur, 15300, Türkiye
+
+A R T I C L E  I N F O
+
+Keywords:
+Data augmentation
+Machine learning
+New generation refrigerant
+R515B
+SMOGN
+
+A B S T R A C T
+
+Thermodynamic properties of refrigerants are very important parameters affecting the performance of refrig­
+eration and air conditioning systems. In this study, various machine learning algorithms are used to predict the 
+enthalpy (h), entropy (s), and specific volume (vv) thermodynamic properties of low Global Warming Potential 
+R515B refrigerant. Due to the limited data, data augmentation was first performed using the Synthetic Minority 
+Over-sampling Technique for Regression with Gaussian Noise (SMOGN) method, and then machine learning 
+algorithms were used. Machine learning predictions are compared with and without augmented data including 
+intermediate values. According to the results obtained, machine learning methods with data augmented with the 
+SMOGN method successfully predicted the thermodynamic properties of R515B refrigerant compared to classical 
+data. In the predictions of h, s, and vv values of superheated vapor, the R² value of the Categorical Boosting model 
+applied to SMOGN was 0.9990 for h, 0.9983 for s, and 0.9999 for vv. In the analysis for saturated vapor states, the 
+R² value of the K-Nearest Neighbors model with SMOGN applied was 0.9997 for hsv, 0.9956 for ssv, and 0.9981 
+for vvsv. According to the analysis results, when the results for saturated liquid states are analyzed, the most 
+successful results are found when SMOGN data augmentation is applied. In the analysis performed by applying 
+SMOGN, the Random Forest (RF) method generally showed successful results for the saturated liquid. The R² 
+value of the RF model was obtained as 0.9997 for hliq, 0.9997 for sliq, and 0.9996 for vvliq.
+
+1. Introduction
+
+Increasing human energy demand and diminishing energy resources 
+are becoming a global problem. Refrigerants used in refrigeration and 
+heat pump systems also negatively impact the environment due to their 
+Global Warming Potential (GWP). In order to gradually reduce or stop 
+these negative impacts or to develop alternative refrigerants, the F-gas 
+regulation issued by the European Union in 2014, the draft law devel­
+oped by the US Environmental Protection Agency in 2015, and the Kigali 
+amendment of the Montreal Protocol in 2016 were signed. Thus, some 
+developed countries have taken important decisions for refrigerants 
+with high GWP after 2024 and some after 2028 (¨Orgen Düden et al., 
+2023; Yang et al., 2021). As a result of these decisions, refrigerants have 
+undergone various changes in certain periods. HFO/HFC (Hydro­
+fluoro-Olefin / Hydrofluorocarbon) refrigerant blends are emerging as 
+promising alternatives for systems such as heat pumps, air conditioners, 
+refrigerators, and freezers that operate on the vapor compression 
+refrigeration cycle (Yıldırım and S¸encan S¸ahin, 2023a).
+
+The search for alternative refrigerants with low GWP instead of re­
+frigerants with high cooling performance but high GWP due to their 
+thermodynamic properties, such as R134a from the HFC group, con­
+tinues (Diani et al., 2022; ¨Orgen Düden et al., 2023). Alternative re­
+frigerants made of HFC and HFO are being developed to obtain low GWP 
+refrigerants. One of the alternative refrigerants developed to replace 
+R134a refrigerant, which is planned to be phased out by the Kyoto 
+Protocol, is R515B (Dikmen et al., 2023; Makhnatch et al., 2019). R515B 
+is designed for air-cooled and water-cooled chillers, heat pumps, and 
+high ambient air conditioning systems (Diani et al., 2022). This azeo­
+tropic blend consists of 91.1 % R1234ze(E) from the HFO group and 8.9 
+% R227ea from the HFC group. The GWP of R134a is 1300, while that of 
+R515B is 299 (Bilen et al., 2023; Dikmen et al., 2023).
+
+Several studies have been conducted in the literature on the perfor­
+mance of R515B. Mateu-Royo et al. (2021) compared R1234ze(E), 
+R515B, and R134a regarding heating capacity, coefficient of perfor­
+mance, and carbon emission values. Their study found that R515B and 
+R1234ze(E), which have similar coefficients of performance and low 
+GWP values, have similar heating capacities with R134a (Mateu-Royo 
+
+E-mail address: melikesiseci@mehmetakif.edu.tr. 
+
+Contents lists available at ScienceDirect
+
+International Journal of Refrigeration
+
+journal homepage: www.elsevier.com/locate/ijrefrig
+
+https://doi.org/10.1016/j.ijrefrig.2025.07.026
+Received 27 May 2025; Received in revised form 27 July 2025; Accepted 28 July 2025  
+
+International Journal of Refrigeration 179 (2025) 44–59 
+
+Available online 29 July 2025 
+0140-7007/© 2025 Elsevier Ltd and IIR. All rights are reserved, including those for text and data mining, AI training, and similar technologies. 
+
+=== SAYFA 2 ===
+et al., 2021). Yıldırım et al. (2022) performed a comparative energetic, 
+exergetic, environmental, and enviroeconomic analysis of vapor 
+compression refrigeration systems using R134a and R515B. They found 
+that the performance coefficients are similar to Mateu-Royo’s study. The 
+exergetic efficiency of R515B was slightly lower than that of R134a. 
+They stated that R515B can be a good alternative to R134a in vapor 
+compression refrigeration systems with internal heat exchangers 
+(Yıldırım et al., 2022). Al-Sayyab et al. (2022) compared R134a with 
+eleven low-GWP refrigerants, including R515B. They found that R515B 
+has the most significant cooling coefficient of performance increase. 
+They also stated that R515B showed the lowest exergy destruction and 
+the highest exergy efficiency (Al-Sayyab et al., 2022). Regarding cooling 
+capacity, Conte et al. (2023) compared six refrigerants, including R515B 
+and R134a. They found that R515B has a 24.3 % lower cooling capacity 
+(Conte et al., 2023).
+
+R515B complies with the legal regulations set forth by the relevant 
+authorities due to its low GWP value. Furthermore, an analysis of the 
+available literature reveals that the performance values of this refrig­
+erant are high. For these reasons, studies for R515B are of great 
+importance. Since the thermodynamic properties of refrigerants are 
+difficult to determine and the data related to them are limited, new 
+approaches are needed. Among these approaches, artificial intelligence 
+techniques stand out in modeling the data and predicting these values. 
+They can be applied to real-life problems due to their high success rates 
+in calculating intermediate values. In recent years, studies using artifi­
+cial intelligence techniques have attracted attention, and it is seen that 
+machine learning methods are widely preferred, especially in the 
+calculation of thermodynamic properties of refrigerants, energy con­
+sumption values, and system performance. A review of the literature as 
+an example of these recent studies is given in Table 1.
+
+Although the ANN method was generally used in the early years to 
+predict different properties of the latest generation refrigerants, 
+modeling with many machine learning methods has become very pop­
+ular in recent years. However, due to the limited amount of thermody­
+namic property data related to refrigerants, no study has used the data 
+augmentation method. Especially for refrigerants, it is not always easy to 
+access specific thermodynamic properties. It is often challenging to 
+obtain such data from tables and literature. Data augmentation is a 
+critical technique in artificial intelligence and machine learning to 
+improve model performance by incorporating intermediate values. This 
+
+process allows the model to be trained with more data by artificially 
+extending the existing dataset. Data augmentation is especially impor­
+tant with limited or imbalanced datasets. Data augmentation improves 
+the model’s overall performance by providing more diverse data and 
+preventing overfitting. A variety of studies across diverse disciplines 
+have employed the Synthetic Minority Over-sampling Technique for 
+Regression with Gaussian Noise (SMOGN) method, achieving notable 
+success in addressing the challenges posed by limited data and imbal­
+anced classes. Karimanzira (2024) proposed a probabilistic approach to 
+account for uncertainty in regionalizing and predicting groundwater 
+nitrate concentration, leveraging SMOGN to create balanced datasets 
+(Karimanzira, 2024). Xie et al. (2024) proposed data-driven methodol­
+ogies for the estimation of wastewater and hazardous waste origins in 
+the context of environmental management (Xie et al., 2024). Wen et al. 
+(2024) proposed a novel approach to estimate the levels of suspended 
+particulate matter in global lakes. This novel approach utilizes machine 
+learning models to facilitate remote estimation of these parameters 
+(Wen et al., 2024). Huang et al. (2025) advanced a Bayesian 
+learning-aided theoretical optimization framework for IrPdPtRhRu 
+high-entropy alloy catalysts, intending to enhance their performance in 
+the hydrogen evolution reaction (Huang et al., 2025). Al-Jubouri et al. 
+(2025) proposed an imbalance regression approach to toxicity predic­
+tion for chemical compounds that have the potential to be used in 
+environmentally acceptable lubricants (Al-Jubouri et al., 2025). Bhe­
+sania et al. (2025) advanced a novel approach by integrating machine 
+learning with molecular dynamics to enhance the efficacy of silane 
+chemistry (Bhesania et al., 2025). Albrechtsen and Bagger (2025)
+advanced the concept of electrochemical CO2 reduction and proposed a 
+predictive model to estimate its selectivity (Albrechtsen and Bagger, 
+2025). These successful applications of the SMOGN method show that it 
+can also be applied to predict the thermodynamic properties of re­
+frigerants. For this reason, the main motivation of the study is to in­
+crease the success rate of machine learning methods by increasing the 
+data on the thermodynamic properties of R515B with low GWP.
+
+Artificial intelligence techniques rely on prior knowledge about a 
+system, whether derived from mathematical or empirical data. This 
+study employed machine learning techniques to calculate the thermo­
+dynamic properties of R515B refrigerant, namely enthalpy (h), entropy 
+(s), and specific volume (vv). The dataset was augmented using the 
+SMOGN data augmentation method. The results of the machine learning 
+
+Nomenclature
+
+COP
+Coefficient of performance
+h
+Enthalpy (kJ/kg)
+liq
+Liquid
+P
+Pressure (kPa)
+s
+Entropy (kJ/kg K)
+sv
+Saturated Vapor
+T
+Temperature (◦C or K)
+vv
+Specific Volume
+
+Abbreviation
+ANFIS
+Adaptive Neuro-Fuzzy Inference System
+ANN
+Artificial Neural Network
+AR
+Additive Regression
+CatBoost Categorical Boosting
+CPSO
+Constricted Particle Swarm Optimizer
+DT
+Decision Tree
+GB
+Gradient Boosting
+GEP
+Gene Expression Programming
+GWP
+Global Warming Potential
+HFC
+Hydrofluorocarbon
+
+HFO
+Hydrofluoro-Olefin
+KNN
+K-Nearest Neighbors
+LGBM
+Light Gradient Boosting Machine)
+LR
+Linear Regression
+MAPE
+Mean absolute percent error
+MARS
+Multivariate Adaptive Regression Splines
+MLP
+Multi-Layer Perceptron
+ODP
+Ozone Depletion Potential
+PR
+Polynomial Regression
+R2
+Coefficient of multiple determinations
+REPTree Reduced Error Pruning Tree
+RF
+Random Forest
+RMSE
+Root-mean-square error
+SMOGN
+Synthetic Minority Over-sampling Technique for 
+Regression with Gaussian Noise
+SMOreg
+Sequential Minimal Optimization Regression
+SMOTE
+Synthetic Minority Over-sampling Technique
+SVM
+Support Vector Machine
+TSA
+Tangent Search Algorithm
+XGBR
+Extreme Gradient Boosting Regressor
+WRS
+Wilcoxon Rank-Sum Test
+
+M. Siseci Cesmeli                                                                                                                                                                                                                                
+International Journal of Refrigeration 179 (2025) 44–59 
+
+45 
+
+=== SAYFA 3 ===
+methods were then compared with the actual dataset. Successful results 
+were obtained for R515B using the SMOGN data augmentation method 
+for the first time. The results show that machine learning models can 
+calculate refrigerants’ structural and thermodynamic properties accu­
+rately and easily.
+
+This study uses the SMOGN data augmentation method to investigate 
+whether machine learning methods successfully predict the thermody­
+namic properties of R515B next-generation refrigerant. In recent years, 
+there has been a significant increase in research activity within the field 
+of artificial intelligence and machine learning, with the intent to develop 
+methods for predicting the thermodynamic properties of refrigerants. In 
+light of the evident advantages inherent to this field, it becomes evident 
+that further research is required. For this reason, machine learning al­
+gorithms have been applied to predict the thermodynamic properties of 
+R515B refrigerant through data augmentation, and a new approach has 
+been developed in this field.
+
+Main motivations for this article: 
+
+• The data augmentation method was used for the first time in the 
+prediction of thermodynamic properties of refrigerants.
+• In determining the thermodynamic properties of R515B, a more 
+successful model than classical machine learning methods has been 
+put forward using the SMOGN data augmentation method.
+• The proposed machine learning models enabled the acquisition of 
+thermodynamic properties of the R515B refrigerant in a range of 
+conditions and with greater coverage of intermediary values.
+
+2. Methodology
+
+Machine learning is a subfield of artificial intelligence that seeks to 
+equip machines with the capacity to make decisions autonomously 
+without human input. Machine learning algorithms are often employed 
+to identify latent relationships between datasets. These algorithms allow 
+machines to perform automatic learning based on their previous expe­
+rience. Therefore, they are of significant value in the context of data 
+analysis, as well as for applications in the real world. Furthermore, they 
+can be utilized to model experimental measurements. The present study 
+obtained the requisite sample data (h, s, vv) for machine learning 
+methods from the Honeywell datasheet for the R515B refrigerant 
+(Honeywell, 2024).
+
+2.1. Machine learning algorithms
+
+In this study, five popular machine learning algorithms were 
+employed to predict the thermodynamic properties of R515B: eXtreme 
+Gradient Boosting Regressor (XGBR), K-Nearest Neighbors (KNN), 
+Random Forest (RF), Light Gradient Boosting Machine (LGBM), and 
+Categorical Boosting (CatBoost).
+
+XGBoost is an advanced implementation of gradient-boosting algo­
+rithms and is particularly effective for regression tasks. Like other 
+boosting methods, XGBoost combines multiple weak learners, especially 
+decision trees, to build a stronger and more accurate model. The main 
+difference of XGBoost is that the model is structured in a more regu­
+larized way that controls overfitting. XGBoost improves the overall 
+prediction accuracy by iteratively fitting regression trees to the 
+remaining errors from previous iterations, minimizing the loss function 
+step by step. This iterative process allows XGBoost to work efficiently 
+with large datasets and complex regression problems (Chen and Guest­
+rin, 2016).
+
+KNN is a simple and effective supervised learning algorithm that can 
+be used for both classification and regression problems. To determine 
+the class or value of a data point, the KNN algorithm considers the ’k’ 
+number of nearest neighboring data points. The distances to these 
+neighbors are calculated using a distance metric, usually the Euclidean 
+distance. KNN is a purely data-driven method that does not require 
+model training; therefore, when a new data point arrives, the algorithm 
+repeatedly runs through the training data and produces results (Cover 
+and Hart, 1967).
+
+RF is a learning method based on decision trees and, like KNN, can be 
+effectively used for classification and regression problems. This algo­
+rithm builds multiple decision trees on random subsets of the dataset 
+and determines the final result by averaging the predictions of these 
+trees. This approach reduces the risk of overfitting the model and in­
+creases its generalization ability. In training each decision tree, a 
+random subset of features is used, making the model more diverse and 
+robust. Even when working on large datasets, RF offers high accuracy 
+and flexibility (Breiman, 2001).
+
+LGBM is a high-performance implementation of gradient-boosting 
+algorithms optimized for large datasets. LGBM runs faster and uses 
+less memory than other boosting methods because it performs model 
+training using data sampling and histogram-based techniques. Further­
+more, LGBM optimizes the tree structure using a leaf-wise growth 
+strategy, which reduces computational costs while increasing the 
+model’s accuracy. These features make LGBM an ideal choice, especially 
+
+Table 1 
+Summary of previous works on the latest generation of refrigerants.
+
+Refrigerant
+Predicted property/ 
+parameter
+
+Methodology
+Study
+
+R508B
+Enthalpy, Entropy, 
+Specific Volume
+
+ANN
+(S¨ozen et al., 
+2007)
+R134a, 
+R1234yf
+
+COP
+ANN
+(Ledesma and 
+Belman-Flores, 
+2014)
+CO2
+Enthalpy, Entropy, 
+Specific Volume, 
+Heat, Viscosity, 
+Thermal Conductivity
+
+ANN, ANFIS
+(Yılmaz et al., 
+2014)
+
+R1234yf
+COP
+ANN
+(Belman-Flores 
+and Ledesma, 
+2015)
+R134a, 
+R450A, 
+R513A
+
+COP
+ANN
+(Belman-Flores 
+et al., 2017)
+
+R744
+Bubble, Dew Point 
+Pressure
+
+ANN
+(Vaferi et al., 
+2018)
+CO2
+Viscosity
+GEP
+(Amar et al., 
+2020)
+R600a
+COP, Power 
+Consumption, 
+Cooling Capacity
+
+ANFIS
+(Babarinde et al., 
+2020)
+
+R404A, 
+R449A
+
+System Performance
+ANN
+(Ghanbarpour 
+et al., 2021)
+R513A
+Thermodynamic 
+Properties
+
+GEP
+(S¸ahin et al., 
+2021)
+R600a
+COP
+ANN
+(Senthilkumar 
+et al., 2022)
+R600a
+Energy Consumption 
+Values
+
+Hybrid 
+Metaheuristic 
+Algorithm That 
+Combines CPSO 
+and TSA
+
+(Akyol et al., 
+2023)
+
+R513A, 
+R514A, 
+R515B, 
+R1233zd(E), 
+and 
+R1234ze(E)
+
+System Performance
+Regression
+(Chervil, 2023)
+
+R515B, R450A
+Thermodynamic 
+Properties
+
+GEP
+(Dikmen et al., 
+2023)
+R290, R600a
+System Performance
+MLP, SVM, DT
+(Pektezel and 
+Acar, 2023)
+R513A
+Thermodynamic 
+Properties
+
+PR, GB, XGBR, 
+KNN, DT
+
+(Pence et al., 
+2023)
+R516A, 
+R515A, 
+R515B
+
+COP, Exergy, 
+Efficiency
+
+ANFIS
+(Yıldırım and 
+S¸encan S¸ ahin, 
+2023b)
+R471A
+Thermodynamic 
+Properties
+
+LR, MLP, SMOreg, 
+KStar, AR, DT, M5 
+rules, M5 model 
+tree, and REPTree
+
+(Yıldırım and 
+S¸encan S¸ ahin, 
+2023a)
+
+M. Siseci Cesmeli                                                                                                                                                                                                                                
+International Journal of Refrigeration 179 (2025) 44–59 
+
+46 
+
+=== SAYFA 4 ===
+for large-scale regression and classification problems (Ke et al., 2017).
+
+CatBoost is a gradient-boosting algorithm specifically designed to 
+work with categorical data. As with other boosting methods, CatBoost 
+often combines decision trees to create a more powerful model. The key 
+advantage of CatBoost is that it handles categorical variables automat­
+ically and efficiently. This eliminates the need for users to transform 
+categorical data manually. Furthermore, CatBoost uses a unique 
+sequential data processing algorithm and advanced regularization 
+techniques to prevent overfitting and improve overall performance. 
+These features make CatBoost a powerful option for classification and 
+regression tasks (Prokhorenkova et al., 2018).
+
+The schematic representation of machine learning algorithms is 
+given in Fig. 1
+
+XGBR, LGBM, and CatBoost are all tree-based ensemble methods that 
+rely on gradient boosting, where each new tree is trained to predict the 
+residuals of the previous model to reduce prediction error iteratively. 
+XGBR employs both first- and second-order gradients, along with robust 
+regularization and pruning strategies. LGBM also fits to residuals, but it 
+achieves faster training through histogram-based feature binning and a 
+leaf-wise tree growth strategy. CatBoost employs a similar approach, 
+utilizing residuals, but it introduces ordered boosting and specialized 
+handling of categorical variables. This approach is designed to mitigate 
+overfitting and improve performance across diverse data types. In 
+contrast, RF does not utilize residuals; rather, it constructs multiple 
+decision trees independently on bootstrapped datasets and averages 
+their predictions, emphasizing the reduction of variance through 
+
+bagging. KNN is a non-parametric, instance-based method that functions 
+by predicting outcomes through the averaging of the outputs of the 
+nearest training samples in feature space, thus diverging from the other 
+methods. Collectively, these algorithms exemplify a variety of method­
+ologies in the realm of supervised learning, ranging from residual-driven 
+boosting to distance-based and variance-reducing ensemble strategies.
+
+2.2. Synthetic minority over-sampling technique for regression with 
+Gaussian noise (SMOGN)
+
+The success of machine learning models largely depends on the 
+quality and proper data preparation. In this context, preprocessing 
+techniques play an important role. Preprocessing methods such as 
+missing data filling, normalization, standardization, data cleaning, and 
+dimension reduction increase the accuracy and generalizability of the 
+model. In particular, data augmentation preprocessing methods are used 
+to expand and diversify the training data. Data augmentation prevents 
+the model from overfitting and improves performance in situations with 
+limited data. The more and more diverse data the model is trained with, 
+the better it can generalize. More data allows the model to learn 
+different states and patterns, leading to higher test data performance. 
+This leads to more robust and effective results. The model may memo­
+rize and overfit the data when insufficient training data exists. 
+Increasing the data reduces this risk, helping the model learn general 
+patterns across data and perform better on new data. Data augmentation 
+is also useful to fill this gap, especially if there is a lack of diversity in the 
+
+Fig. 1. The schematic representation of machine learning algorithms, a) RF method, b) XGBR method, c) LGBM method, d) CatBoost method, e) KNN method.
+
+M. Siseci Cesmeli                                                                                                                                                                                                                                
+International Journal of Refrigeration 179 (2025) 44–59 
+
+47 
+
+=== SAYFA 5 ===
+dataset. Adding intermediate values to the dataset due to data 
+augmentation provides more information to the model and represents 
+the data’s continuity. Intermediate values represent a continuous data 
+distribution and allow the model to learn better due to continuous 
+changes. In particular, adding intermediate values can help the model 
+make more accurate predictions when the predicted variable is contin­
+uous. Intermediate values can help to compensate for the under- 
+representation of certain regions in the training set. This ensures the 
+model has enough information for the underrepresented regions in the 
+training process.
+
+SMOGN is a preprocessing method that solves imbalanced regression 
+problems. Unbalanced areas in the dataset create problems when user 
+preferences are not uniform across the target variable space and when 
+cases important to the user are insufficient in the available data. These 
+two conditions in the dataset negatively affect the predictive perfor­
+mance of the learners in cases that are important to the user. In datasets 
+with continuous target variables, this method better predicts rare values.
+
+Traditional classification techniques, such as SMOTE (Synthetic 
+Minority Over-sampling Technique), are designed for categorical data 
+and unsuitable for regression problems. SMOGN was developed to solve 
+this problem. In this study, it is preferred that the overall performance of 
+the regression model be improved. Since the data on the thermodynamic 
+properties of R515B refrigerant is limited, and to reduce the risk of 
+overfitting the model, SMOGN was used. SMOGN extends the existing 
+dataset by creating new data samples with transformations and varia­
+tions. As a result, SMOGN improves the learning capabilities of machine 
+learning models and provides more robust and consistent results.
+
+The SMOGN method is based on two main strategies and their 
+combined strategy: 
+
+1. Over-sampling: Generates synthetic data for low-frequency areas of 
+the target variable. This process is like the SMOTE method but 
+adapted for continuous data. New data is generated by adding 
+Gaussian noise, and these synthetic data fall within the range of 
+available data.
+2. Under-sampling: Used to reduce the influence of data from over- 
+represented regions. In this way, the negative effects of imbalance 
+in the dataset are reduced.
+3. Hybrid approach: Combining over- and under-sampling strategies 
+enables models to learn better from imbalanced data. It is especially 
+effective in machine learning models like RF and MARS (Multivariate 
+Adaptive Regression Splines).
+
+Thanks to the above features of SMOGN, it can transform the data 
+into a more suitable structure for analysis by preprocessing the data 
+when the dataset has uneven data across the target variable space and 
+when important intervals are underrepresented. It provides a more ac­
+curate prediction of rare events on unbalanced datasets and gives more 
+successful results than other methods (Branco et al., 2017).
+
+In this study, the hybrid approach for SMOGN is preferred. The input 
+of the sampling method is set to “balance”, resulting in less under- 
+sampling and over-sampling.
+
+The data generation process of SMOGN commences with the analysis 
+of the data distribution of the thermodynamic properties that comprise 
+the target variable space. Regions of the dataset are classified as "mi­
+nority" (sparsely populated) or "majority" (densely populated) based on 
+the density of observations. For minority regions, where data points are 
+underrepresented, SMOGN synthesizes new samples through linear 
+interpolation between neighboring existing points. SMOGN augmenta­
+tion fills gaps in the dataset by creating intermediate values that fall 
+along continua (e.g., interpolating between enthalpy measurements at 
+75 ◦C and 90 ◦C). To avoid generating overly rigid or duplicated data, 
+Gaussian noise is added to these synthetic points. For instance, an 
+interpolated enthalpy value might be perturbed by ±0.5 kJ/kg to reflect 
+natural experimental variability, ensuring the synthetic data aligns with 
+realistic thermodynamic trends while maintaining diversity.
+
+Conversely, in majority regions where data is overrepresented, 
+SMOGN applies random under-sampling to reduce redundancy. Random 
+under-sampling prevents models from overfitting to densely populated 
+areas and ensures balanced training across the entire feature space. In 
+this study, SMOGN’s “balance” strategy was chosen to prioritize 
+generating physically meaningful intermediate values, such as interpo­
+lated T-P pairs for refrigerant R515B, while preserving critical original 
+data points.
+
+For the thermodynamic properties of R515B, SMOGN’s hybrid 
+approach proved critical. Limited experimental data points were 
+augmented with synthetic intermediates, enabling models to learn 
+smooth relationships across the entire T-P domain.
+
+2.3. Model evaluation
+
+The present study employs three performance evaluation metrics to 
+assess the effectiveness of predictive models. These metrics, namely root 
+mean square error (RMSE), mean absolute percentage error (MAPE), 
+and the coefficient of determination (R2), are defined as follows (Pence 
+et al., 2023): 
+
+RMSE =
+
+̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅
+1
+n
+
+∑
+n
+
+i=1
+
+(Yi −
+̂Yi)2
+√
+
+(1) 
+
+MAPE =
+
+(
+
+1
+n
+
+∑
+n
+
+i=1
+
+|Yi −
+̂Yi|
+|Yi|
+
+)
+
+∗100
+(2) 
+
+R2 = 1 −
+
+∑n
+i=1(Yi −
+̂Yi)2
+∑n
+i=1(Yi −Yi)2
+(3) 
+
+In Eqs. (1) and (2), Y is the target value, ̂Y is the predicted value, and 
+n is the number of samples. In Eq. (3), the variable Y represents the 
+
+desired target value, the variable ̂Y represents the predicted value, the 
+variable Y denotes the average target value, and the variable n repre­
+sents the number of samples used for the calculation.
+
+The Wilcoxon rank-sum test (WRS) was employed as a nonpara­
+metric statistical test to evaluate the models. The WRS test is suitable for 
+making comparisons between independent sample groups. The WRS test 
+is indicated in the results tables by the symbol Wh, while Wp represents 
+the p-value. The acceptance of the null hypothesis at the 5 % confidence 
+interval of the test is indicated by the "+" sign, while the "-" sign indicates 
+rejection.
+
+This study used a 70–30 % separation ratio for training and testing 
+the models. This approach allows the model to develop a general un­
+derstanding using sufficient data during learning. At the same time, the 
+remaining 30 % of the test set evaluates the model’s predictive ability on 
+data it has not seen before. This reduces the risk of overfitting and tests 
+the model’s generalization ability.
+
+Box plot, a statistical method, is used to compare the predictions of 
+machine learning models with actual values. The box plot visually 
+presents the central tendency (median), distribution range (quartiles), 
+and extremes (minimum and maximum) of the data. This also provides 
+information about the distribution of actual and predicted data. Box plot 
+analysis is important for checking the model’s assumptions and per­
+forming a more effective analysis. With box plot analysis, it is possible to 
+understand how accurate and reliable the models are in their 
+predictions.
+
+3. Results and discussions
+
+This study utilized machine learning algorithms for modeling the 
+thermodynamic properties of superheated vapor and saturation of the 
+R515B. In this study, the SMOGN method was used for data augmen­
+tation to improve the overall performance of the regression models. 
+PyCharm 2024 (Community Edition) was used to train the machine 
+
+M. Siseci Cesmeli                                                                                                                                                                                                                                
+International Journal of Refrigeration 179 (2025) 44–59 
+
+48 
+
+=== SAYFA 6 ===
+learning algorithms and apply SMOGN. The intermediate values ob­
+tained by applying SMOGN to the original s data for saturated vapor are 
+shown in Fig. 2.
+
+Fig. 2 shows that intermediate values can be generated with SMOGN. 
+These intermediate values allow machine learning algorithms to learn 
+more successfully. Tables 2 and 3 present a sample selection of original 
+and SMOGN-generated values for h, s, and vv, corresponding to 
+temperature-pressure pairings of superheated vapors. These tables do 
+not include the full dataset but instead provide representative examples 
+for illustration.
+
+Table 2 shows selected examples from the original dataset of h, s, and 
+vv values, obtained using integer values of T and P for refrigerant R515B. 
+In machine learning, increasing the number of data and adding inter­
+mediate values are strategies used to improve the model’s performance 
+and enable the model to generalize better. Table 3 shows a subset of the 
+thermodynamic properties generated via data augmentation using 
+SMOGN. The stability and generalization capability of the model in­
+crease due to the interpolated data obtained by increasing the number of 
+data using the SMOGN method for R515B refrigerant. The continuous 
+distribution of data and changes in the data enable the model to learn 
+better and help make predictions more precisely.
+
+This study uses machine learning methods to predict the thermo­
+dynamic properties of R515B refrigerant. The results obtained with and 
+without the SMOGN data augmentation method are evaluated with 
+different algorithms. The findings for superheated vapor are presented 
+in Table 4, while the corresponding results for saturated vapor and 
+saturated liquid are provided in Table 5.
+
+When Table 4 is examined, the CatBoost algorithm gave the best 
+result in the analysis using SMOGN data augmentation method in the h, 
+s, and vv test predictions of superheated vapor of R515B refrigerant and 
+is indicated in bold color. The R² value of the CatBoost model with 
+SMOGN is 0.9990 for h, 0.9983 for s, and 0.9999 for vv, and the RMSE 
+errors are quite low (0.752, 0.003 and 0.001, respectively). In addition, 
+low MAPE values, which express the percentage error, indicate that the 
+model’s predictions are very close to the original values and the model’s 
+accuracy is high. As can be seen in Table 4, when the SMOGN method is 
+used with the CatBoost algorithm, the MAPE values for the parameters h, 
+s, and vv are 0.163 %, 0.202 %, and 1.120 %, respectively. On the other 
+hand, since KNN and LGBM algorithms have high MAPE values (e.g., 
+1.778 % for KNN and 7.584 % for LGBM) on the test data, these models’ 
+performance was lower than the others. In particular, the CatBoost 
+model with SMOGN performed the best with low RMSE and MAPE 
+values, indicating improved prediction accuracy.
+
+According to the results obtained with only the original data without 
+SMOGN, the CatBoost algorithm was the most successful model. When 
+the results obtained are analyzed, it is seen that the success rate of the 
+model trained by applying SMOGN increases in all machine learning 
+
+methods applied.
+
+Fig. 3 illustrates the h, s, and vv data pertinent to the superheated 
+vapor sample (T-P pair), along with the values of the CatBoost method 
+with SMOGN that yield the most accurate estimation results.
+
+Fig. 3 presents the data for the h, s, and vv parameters associated with 
+the superheated vapor Sample (T-P pair). Additionally, the figure in­
+cludes the fitted results obtained from the CatBoost method, which in­
+corporates the SMOGN algorithm to enhance the quality of the 
+predictions. The visualization illustrates the comparative performance 
+of the actual data and the predictions expressed as “Fitted” derived from 
+the CatBoost model, thereby demonstrating the model’s effectiveness in 
+accurately estimating the parameters of superheated vapor conditions. 
+As can be observed in Fig. 3, while the original and predicted values 
+fluctuate within the error range of [-2.5, 2.5] for h, these error fluctu­
+ations are [-0.01, 0.01] for s and [-0.005, 0.005] for vv. The very small 
+error values obtained show that the CatBoost method successfully 
+models the thermodynamic properties of superheated vapor.
+
+Fig. 4 presents a box plot for a visual and statistical comparison of the 
+original superheated vapor data with the values predicted by the Cat­
+Boost algorithm after SMOGN data augmentation.
+
+Fig. 4 presents a box plot comparing the original data for super­
+heated vapor and the CatBoost prediction values with SMOGN data 
+augmentation applied. The edges of the box plot represent the 25 % and 
+75 % percentiles of the data, while the central line shows the median 
+value of the data. It should be noted that the lines represent the most 
+
+Fig. 2. New data generated with SMOGN for the s values of the saturated vapor.
+
+Table 2 
+Sample of the original data for the h, s, vv values related to the T-P pair of the 
+superheated vapor.
+
+T (◦C)
+P (kPa)
+h (kJ.kg-1)
+s (kJ.kgK-1)
+vv (m3.kg-1)
+
+50
+400
+260.95
+0.945
+0.053
+65
+550
+273.35
+0.961
+0.040
+75
+950
+277.61
+0.940
+0.022
+80
+1400
+275.68
+0.911
+0.014
+90
+650
+297.38
+1.019
+0.036
+90
+1500
+285.66
+0.935
+0.014
+
+Table 3 
+Sample of the SMOGN-generated data for the h, s, and v values related to the T-P 
+pair of the superheated vapor.
+
+Properties
+T (◦C)
+P (kPa)
+Target value
+
+h (kJ.kg-1)
+65.82
+541.84
+276.17
+80.53
+1400
+278.56
+s (kJ.kgK-1)
+50.23
+401.13
+0.954
+90.60
+1500
+0.943
+vv (m3.kg-1)
+75.74
+950
+0.022
+90.79
+650
+0.037
+
+M. Siseci Cesmeli                                                                                                                                                                                                                                
+International Journal of Refrigeration 179 (2025) 44–59 
+
+49 
+
+=== SAYFA 7 ===
+extreme data points that were measured, and any points that deviate 
+significantly from the general pattern are indicated with a circle. This 
+graph shows that the original data and prediction results mostly overlap 
+for the parameters h, s, and vv. This result shows that the model created 
+with the CatBoost algorithm by applying SMOGN data augmentation can 
+be an effective prediction model for superheated vapor data.
+
+The analysis of h, s, and vv parameters of R515B refrigerant for 
+saturated vapor and saturated liquid are given in Table 5.
+
+When Table 5 is analyzed for saturated vapor states, the KNN algo­
+rithm outperformed the other algorithms among the models with the 
+SMOGN data augmentation method. The R² value of the KNN model 
+with SMOGN is 0.9997 for hsv, 0.9956 for ssv, and 0.9981 for vvsv and the 
+RMSE errors are quite low (0.376, 0.000 and 0.003, respectively). In 
+addition, the low MAPE values, which express the percentage error, 
+indicate that the model’s predictions are very close to the original values 
+and the model’s accuracy is high. As can be seen in Table 5, when the 
+SMOGN method and KNN algorithm are used together, the MAPE values 
+for the parameters hsv, ssv, and vvsv are 0.111 %, 0.026 % and 2.040 %, 
+respectively.
+
+When the results of Tables 4 and 5 are analyzed, it is seen that the 
+application of the SMOGN data augmentation method significantly im­
+proves prediction performance. The CatBoost algorithm demonstrates 
+optimal performance for superheated vapor data, whereas the KNN and 
+RF algorithms exhibit greater success for saturated vapor and saturated 
+liquid data.
+
+Fig. 5 illustrates the h, s, and vv data pertinent to the saturated vapor 
+sample, along with the KNN method values employing SMOGN, which 
+yields the most optimal prediction outcomes.
+
+Fig. 5 shows the best prediction results produced by the KNN algo­
+rithm on the original data and the SMOGN data augmented data for 
+saturated vapor data. It is observed that the original data and the pre­
+dictions largely overlap. As can be observed in Fig. 5, while the original 
+and fitted values fluctuate within the error range of [-0.5, 0.5] for h, 
+these error fluctuations are [-0.001, 0.001] for s and [-0.01, 0.01] for vv. 
+The findings indicate that the KNN algorithm with SMOGN data 
+
+augmentation can be an efficacious prediction model for saturated vapor 
+data.
+
+In order to provide a visual comparison of the original values of the 
+saturated vapor data with the values predicted by the KNN algorithm 
+after SMOGN data augmentation has been applied to these values, a box 
+plot is provided in Fig. 6.
+
+Fig. 6 shows a box plot comparing the original saturated vapor data 
+and the KNN prediction values with SMOGN data augmentation. In the 
+box plot, the prediction results and the original data overlapped greatly 
+regarding Q1, Q3, and median values. The findings indicate that the 
+KNN algorithm is a viable option for developing an effective prediction 
+model for saturated vapor data, particularly in conjunction with a data 
+augmentation approach.
+
+When the results for the saturated liquid cases in Table 5 are 
+analyzed, it is seen that the most successful results are obtained when 
+SMOGN data augmentation is applied. In the analysis performed by 
+applying SMOGN, the RF method generally showed successful results for 
+saturated liquid. The R2 value of the RF model is 0.9997 for hliq, 0.9997 
+for sliq, and 0.9996 for vvliq, and the RMSE errors are quite low (1.050, 
+0.003, and 0.000, respectively). As can be seen in Table 5, the MAPE 
+values for hsv, ssv, and vvsv parameters are 3.596 %, 1.623 % and 0.246 
+%, respectively, when the SMOGN method and RF algorithm are used 
+together.
+
+Fig. 7 shows the h, s, and vv data related to the Sample of the satu­
+rated liquid and the predictions of the RF method using SMOGN, which 
+was the most successful.
+
+Fig. 7 shows the best prediction results produced by the RF algorithm 
+on the original data and the SMOGN applied data for the saturated 
+liquid. It is observed that the original data and the predictions overlap to 
+a large extent. As can be observed in Fig. 7, while the original and fitted 
+values fluctuate within the error range of [-2, 2] for h, these error 
+fluctuations are [-0.005, 0.005] for s and -1e-5, 1e-5] for vv. The results 
+demonstrate that the RF algorithm with SMOGN data augmentation can 
+be employed as an efficacious prediction model on saturated vapor data. 
+Fig. 8 illustrates a box plot, which provides a visual comparison of the 
+
+Table 4 
+SMOGN and non-SMOGN results of the best machine learning models for h, s, vv values of superheated vapor.
+
+Parameter
+SMOGN
+Algorithm
+Train data
+Test data
+
+RMSE
+MAPE
+R2
+RMSE
+MAPE
+R2
+
+h
+–
+XGBR
+0.101
+0.026
+1.0000
+1.057
+0.284
+0.9980
+KNN
+3.466
+1.148
+0.9760
+7.435
+1.778
+0.9033
+RF
+0.485
+0.118
+0.9995
+1.262
+0.313
+0.9972
+LGBM
+2.723
+0.506
+0.9852
+3.955
+0.813
+0.9726
+CatBoost
+0.292
+0.082
+0.9998
+0.915
+0.201
+0.9985
++
+XGBR
+0.068
+0.017
+1.0000
+1.019
+0.272
+0.9982
+KNN
+0.322
+0.021
+0.9998
+6.125
+1.629
+0.9343
+RF
+0.198
+0.040
+0.9999
+1.099
+0.309
+0.9979
+LGBM
+4.214
+0.334
+0.9608
+2.590
+0.523
+0.9883
+CatBoost
+0.249
+0.062
+0.9999
+0.752
+0.163
+0.9990
+s
+–
+XGBR
+0.002
+0.140
+0.9995
+0.008
+0.655
+0.9883
+KNN
+0.010
+0.961
+0.9853
+0.022
+1.511
+0.9161
+RF
+0.003
+0.225
+0.9984
+0.010
+0.720
+0.9832
+LGBM
+0.012
+0.660
+0.9801
+0.017
+1.056
+0.9523
+CatBoost
+0.001
+0.107
+0.9997
+0.004
+0.264
+0.9976
++
+XGBR
+0.001
+0.103
+0.9997
+0.008
+0.566
+0.9902
+KNN
+0.001
+0.026
+0.9997
+0.018
+1.451
+0.9434
+RF
+0.001
+0.066
+0.9998
+0.008
+0.639
+0.9884
+LGBM
+0.006
+0.317
+0.9947
+0.010
+0.680
+0.9832
+CatBoost
+0.001
+0.075
+0.9998
+0.003
+0.202
+0.9983
+vv
+–
+XGBR
+0.001
+2.102
+0.9999
+0.003
+3.641
+0.9991
+KNN
+0.001
+1.652
+0.9999
+0.003
+2.512
+0.9993
+RF
+0.001
+0.748
+0.9999
+0.002
+2.248
+0.9993
+LGBM
+0.035
+6.406
+0.8795
+0.032
+7.584
+0.8887
+CatBoost
+0.000
+0.940
+1.0000
+0.002
+1.528
+0.9997
++
+XGBR
+0.001
+1.650
+1.0000
+0.003
+2.961
+0.9992
+KNN
+0.000
+0.058
+1.0000
+0.002
+2.591
+0.9994
+RF
+0.000
+0.250
+1.0000
+0.002
+2.188
+0.9994
+LGBM
+0.003
+1.177
+0.9993
+0.004
+2.242
+0.9983
+CatBoost
+0.000
+0.480
+1.0000
+0.001
+1.120
+0.9999
+
+M. Siseci Cesmeli                                                                                                                                                                                                                                
+International Journal of Refrigeration 179 (2025) 44–59 
+
+50 
+
+=== SAYFA 8 ===
+original values of the saturated vapor data with the values predicted by 
+the RF algorithm after applying SMOGN to these values.
+
+Fig. 8 shows the box plot comparing the original data of the saturated 
+liquid and the RF prediction values with SMOGN data augmentation 
+applied. The Q1, Q3, and median values on the box plot are similar. As 
+can be seen from the box plot, there are no outliers in the saturated 
+liquid data. It is seen that the prediction results overlap with the original 
+data, and the findings indicate that the RF algorithm is a viable option 
+for developing predictive models based on saturated liquid data, 
+particularly when augmented with appropriate datasets.
+
+Figs. 3–8 demonstrates the effectiveness of machine learning 
+methods in predicting superheated vapor, saturated vapor, and satu­
+rated liquid data, particularly when SMOGN data augmentation is 
+employed. The successful prediction results obtained emphasize the 
+usefulness of machine learning methods in understanding liquid evap­
+oration dynamics.
+
+Table 6 shows the WRS test results of the most successful algorithms 
+in the study.
+
+Table 6 presents the statistical test results of the most successful al­
+gorithms in the study. The WRS test checks whether the difference 
+
+Table 5 
+The results obtained for the optimal machine learning models for both the saturated vapor and the saturated liquid states, with and without SMOGN.
+
+Parameter
+SMOGN
+Algorithm
+Train data
+Test data
+
+RMSE
+MAPE
+R2
+RMSE
+MAPE
+R2
+
+hsv
+–
+XGBR
+0.012
+0.004
+1.0000
+0.621
+0.252
+0.9991
+KNN
+0.343
+0.129
+0.9997
+0.422
+0.111
+0.9996
+RF
+0.198
+0.061
+0.9999
+0.407
+0.151
+0.9996
+LGBM
+3.134
+0.834
+0.9763
+3.103
+0.899
+0.9771
+CatBoost
+0.150
+0.046
+0.9999
+0.511
+0.198
+0.9994
++
+XGBR
+1.251
+0.114
+0.9963
+0.610
+0.245
+0.9991
+KNN
+1.621
+0.181
+0.9939
+0.376
+0.111
+0.9997
+RF
+1.140
+0.123
+0.9969
+0.620
+0.199
+0.9991
+LGBM
+2.169
+0.545
+0.9893
+1.446
+0.475
+0.9950
+CatBoost
+1.393
+0.171
+0.9955
+1.264
+0.281
+0.9962
+ssv
+–
+XGBR
+0.001
+0.043
+0.9941
+0.001
+0.066
+0.9762
+KNN
+0.001
+0.030
+0.9949
+0.001
+0.030
+0.9860
+RF
+0.000
+0.016
+0.9976
+0.000
+0.030
+0.9934
+LGBM
+0.006
+0.308
+0.4011
+0.004
+0.250
+0.4779
+CatBoost
+0.000
+0.005
+0.9999
+0.001
+0.046
+0.9830
++
+XGBR
+0.001
+0.046
+0.9932
+0.001
+0.081
+0.9598
+KNN
+0.001
+0.025
+0.9914
+0.000
+0.026
+0.9956
+RF
+0.000
+0.018
+0.9958
+0.001
+0.036
+0.9862
+LGBM
+0.004
+0.212
+0.5223
+0.003
+0.183
+0.6783
+CatBoost
+0.000
+0.013
+0.9967
+0.001
+0.056
+0.9732
+vvsv
+–
+XGBR
+0.001
+2.981
+0.9997
+0.005
+4.992
+0.9946
+KNN
+0.002
+1.798
+0.9992
+0.004
+1.667
+0.9968
+RF
+0.001
+0.890
+0.9996
+0.004
+2.130
+0.9967
+LGBM
+0.026
+16.339
+0.8302
+0.028
+16.198
+0.8143
+CatBoost
+0.000
+1.325
+1.0000
+0.004
+3.070
+0.9962
++
+XGBR
+0.014
+4.523
+0.9600
+0.004
+4.177
+0.9958
+KNN
+0.020
+2.042
+0.9225
+0.003
+2.040
+0.9981
+RF
+0.010
+2.178
+0.9791
+0.005
+2.827
+0.9952
+LGBM
+0.018
+9.173
+0.9331
+0.015
+9.720
+0.9459
+CatBoost
+0.014
+3.345
+0.9603
+0.010
+4.822
+0.9752
+hliq
+–
+XGBR
+0.059
+0.092
+1.0000
+1.562
+4.072
+0.9993
+KNN
+0.876
+1.687
+0.9998
+1.187
+2.857
+0.9996
+RF
+0.496
+0.888
+0.9999
+1.005
+3.459
+0.9997
+LGBM
+9.775
+21.289
+0.9707
+8.605
+29.784
+0.9779
+CatBoost
+0.413
+0.588
+0.9999
+1.290
+3.597
+0.9995
++
+XGBR
+0.037
+0.048
+1.0000
+1.493
+3.938
+0.9993
+KNN
+0.612
+0.872
+0.9999
+1.390
+3.214
+0.9994
+RF
+0.354
+0.570
+1.0000
+1.050
+3.596
+0.9997
+LGBM
+7.347
+15.484
+0.9794
+7.704
+28.667
+0.9823
+CatBoost
+0.493
+0.662
+0.9999
+1.195
+3.378
+0.9996
+sliq
+–
+XGBR
+0.002
+0.434
+0.9999
+0.006
+2.537
+0.9990
+KNN
+0.003
+1.081
+0.9998
+0.004
+1.282
+0.9996
+RF
+0.002
+0.546
+0.9999
+0.003
+1.661
+0.9997
+LGBM
+0.030
+11.003
+0.9724
+0.028
+12.527
+0.9772
+CatBoost
+0.002
+0.437
+0.9999
+0.004
+1.857
+0.9995
++
+XGBR
+0.001
+0.391
+0.9999
+0.005
+2.208
+0.9993
+KNN
+0.002
+0.596
+0.9998
+0.004
+1.620
+0.9995
+RF
+0.001
+0.347
+1.0000
+0.003
+1.623
+0.9997
+LGBM
+0.022
+6.770
+0.9824
+0.024
+9.334
+0.9830
+CatBoost
+0.001
+0.399
+0.9999
+0.004
+1.772
+0.9996
+vvliq
+–
+XGBR
+0.000
+10.878
+0.3553
+0.000
+11.646
+0.3610
+KNN
+0.000
+0.269
+0.9992
+0.000
+0.249
+0.9985
+RF
+0.000
+0.130
+0.9996
+0.000
+0.257
+0.9993
+LGBM
+0.000
+2.284
+0.8846
+0.000
+1.957
+0.9353
+CatBoost
+0.000
+0.093
+0.9999
+0.000
+0.357
+0.9984
++
+XGBR
+0.000
+0.790
+0.3477
+0.000
+11.246
+0.3547
+KNN
+0.000
+0.134
+0.9995
+0.000
+0.289
+0.9987
+RF
+0.000
+0.089
+0.9999
+0.000
+0.246
+0.9996
+LGBM
+0.000
+1.339
+0.9270
+0.000
+1.695
+0.9505
+CatBoost
+0.000
+0.105
+0.9999
+0.000
+0.329
+0.9985
+
+M. Siseci Cesmeli                                                                                                                                                                                                                                
+International Journal of Refrigeration 179 (2025) 44–59 
+
+51 
+
+=== SAYFA 9 ===
+between the predicted values of the thermodynamic properties of R515B 
+refrigerant and the original values is significant. Table 6 shows that 
+when SMOGN data augmentation is used, the machine learning models 
+achieve high performance for various parameters, and their perfor­
+mance may vary depending on the parameters. The high p-values 
+
+indicate that there is no statistically significant difference between the 
+prediction results and the actual results. This shows that the predictions 
+of the machine learning models are quite accurate, and the model pro­
+duces predictions that are close to the real data and provide reliable 
+results.
+
+Fig. 3. The best CatBoost prediction results for superheated vapor with the original data, a) SMOGN for h values, b) SMOGN for s values, c) SMOGN for vv values.
+
+M. Siseci Cesmeli                                                                                                                                                                                                                                
+International Journal of Refrigeration 179 (2025) 44–59 
+
+52 
+
+=== SAYFA 10 ===
+Fig. 4. A box plot to compare the values of original data for superheated vapor and CatBoost estimations, a) SMOGN for h values, b) SMOGN for s values, c) SMOGN 
+for vv values.
+
+M. Siseci Cesmeli                                                                                                                                                                                                                                
+International Journal of Refrigeration 179 (2025) 44–59 
+
+53 
+
+=== SAYFA 11 ===
+These findings show that the SMOGN data augmentation method 
+significantly improves the performance of machine learning models in 
+predicting the thermodynamic properties of R515B refrigerant.
+
+4. Discussion
+
+The observed variations in model performance across different 
+
+thermodynamic states of R515B refrigerant can be attributed to the 
+interplay between algorithmic strengths, data characteristics, and the 
+physical nature of the properties being predicted. In the context of su­
+perheated vapor states, the CatBoost algorithm with SMOGN augmen­
+tation demonstrates superior performance, as evidenced by an R² value 
+of 0.9999 for vv and a MAPE of ≤1.12 %. This augmentation is 
+particularly advantageous in scenarios involving the management of 
+
+Fig. 5. The best KNN prediction results for saturated vapor with the original data, a) SMOGN for h values, b) SMOGN for s values, c) SMOGN for vv values.
+
+M. Siseci Cesmeli                                                                                                                                                                                                                                
+International Journal of Refrigeration 179 (2025) 44–59 
+
+54 
+
+=== SAYFA 12 ===
+Fig. 6. A box plot to compare the values of original data for saturated vapor and KNN estimations, a) SMOGN for h values, b) SMOGN for s values, c) SMOGN for 
+vv values.
+
+M. Siseci Cesmeli                                                                                                                                                                                                                                
+International Journal of Refrigeration 179 (2025) 44–59 
+
+55 
+
+=== SAYFA 13 ===
+continuous datasets. CatBoost’s ordered boosting mechanism and robust 
+regularization counteract overfitting when extrapolating intermediate 
+values. At the same time, its automated handling of feature interactions 
+aligns with the non-linear thermodynamic relationships in superheated 
+states (e.g., sensitivity of h to T-P gradients). SMOGN augmented these 
+strengths by synthetically generating Gaussian-noise-augmented data 
+points, thereby enhancing the model’s ability to resolve abrupt phase 
+transitions and latent variables in sparse regions of the original dataset. 
+Generating new data points is of particular significance for refrigerants 
+such as R515B, where minor alterations in s and vv at superheated 
+
+conditions are governed by intricate equations of state that resist linear 
+approximations.
+
+Conversely, the predominance of KNN for saturated vapor states (R² 
+= 0.9997 for hsv, MAPE ≤0.111 %) is attributable to the local similarity 
+of thermodynamic properties in near-equilibrium conditions. The 
+SMOGN-augmented data preserved the dense clustering of s and h values 
+near saturation boundaries, thereby enabling KNN to exploit 
+neighborhood-based interpolation without being confounded by out­
+liers. This finding is consistent with the physical reality that the prop­
+erties of saturated vapor exhibit gradual transitions as functions of 
+
+Fig. 7. The best RF prediction results for saturated liquid with the original data, a) SMOGN for h values, b) SMOGN for s values c) SMOGN for vv values.
+
+M. Siseci Cesmeli                                                                                                                                                                                                                                
+International Journal of Refrigeration 179 (2025) 44–59 
+
+56 
+
+=== SAYFA 14 ===
+pressure and temperature. Local averaging, a hallmark of KNN, has been 
+demonstrated to be more effective than global parametric models such 
+as gradient boosting. It is noteworthy that the low MAPE for s (0.026 %) 
+highlights the KNN model’s ability to resolve minor deviations in order- 
+dependent properties, which are crucial to exergy calculations in 
+refrigeration cycles.
+
+In the context of saturated liquid states, the efficacy of RF with 
+SMOGN (R² ≥0.9996 across all properties) is attributable to the algo­
+rithm’s ensemble strategy and its inherent resilience to collinearity. 
+Liquid-phase thermodynamic properties are frequently governed by 
+tightly coupled variables (e.g., near-incompressible vv) that have the 
+potential to destabilize single-tree models. The bagging mechanism and 
+feature randomization of RF mitigated this risk by aggregating pre­
+dictions from diverse decision trees, each trained on subsets of the 
+SMOGN-augmented data. The algorithm’s resilience to overfitting was 
+particularly beneficial for sliq predictions, where minor measurement 
+uncertainties in liquid-phase data could otherwise lead to substantial 
+
+Fig. 8. A box plot to compare the values of original data for saturated liquid and RF estimations, a) SMOGN for h values, b) SMOGN for s values c) SMOGN for 
+vv values.
+
+Table 6 
+Statistical test results of the best-performing machine learning models with 
+SMOGN for superheated vapor, saturated vapor, and saturated liquid.
+
+Algorithm
+Parameter
+Test data
+
+WRS
+
+Wh
+Wp
+
+SMOGN + CatBoost
+h
++
+0.999
+s
++
+0.954
+vv
++
+0.991
+SMOGN + KNN
+hsv
++
+0.952
+ssv
++
+0.985
+vvsv
++
+0.959
+SMOGN + RF
+hliq
++
+0.952
+sliq
++
+0.952
+vvliq
++
+0.945
+
+M. Siseci Cesmeli                                                                                                                                                                                                                                
+International Journal of Refrigeration 179 (2025) 44–59 
+
+57 
+
+=== SAYFA 15 ===
+errors (MAPE = 1.62 %). The limited size of the original dataset com­
+pounded this challenge.
+
+The differential efficacy of SMOGN across states is also a topic that 
+merits discussion. The hybrid over- and under-sampling strategy 
+employed by the model proved to be advantageous for models such as 
+CatBoost and RF, which require balanced training distributions to 
+optimize their loss functions. For instance, in superheated vapor, where 
+data scarcity at extreme pressures was pronounced, SMOGN’s synthetic 
+minority oversampling with Gaussian noise prevented CatBoost from 
+over-indexing on dominant pressure ranges. Conversely, under- 
+sampling in saturated liquid states reduced redundancy in densely 
+populated temperature bins, allowing RF to focus on discriminative 
+features. These findings are consistent with the results of prior research 
+by Branco et al. (2017), who demonstrated that SMOGN’s dual sampling 
+strategy enhances regression fidelity in imbalanced physical systems.
+
+In terms of predicting vv, the model demonstrates a perfect fit across 
+all states (R² ≥0.995 for CatBoost and RF), suggesting a direct depen­
+dence of vv on measurable variables such as temperature and pressure, 
+which exhibit quasi-linear relationships in refrigerant property tables. 
+Conversely, s presented more substantial challenges due to its reliance 
+on latent heat transfer and phase-history effects—a nuance that SMOGN- 
+augmented KNN addressed by emphasizing local data density in critical 
+regions. The comparatively higher MAPE for h in saturated liquid states 
+(~3.6 %) may stem from residual discontinuities in the original Hon­
+eywell datasheet’s interpolation methods, which SMOGN was unable to 
+reconcile fully. However, RF mitigated this issue through consensus 
+averaging.
+
+The collective outcomes of these investigations underscore the ne­
+cessity for model selection to follow both the thermodynamic domain 
+(superheated vs. saturated) and the augmentation strategy. Future 
+research endeavors should explore the combination of CatBoost’s global 
+optimization for superheated states with KNN’s local fidelity for satu­
+ration boundaries, potentially guided by physics-informed weighting 
+mechanisms. Such advancements would further bridge the gap between 
+data-driven predictions and the first-principles thermodynamics gov­
+erning refrigerant behavior.
+
+5. Conclusion
+
+R515B refrigerant is an azeotropic mixture of 91.1 % HFO group 
+R1234ze(E) and 8.9 % HFC group R227ea with a GWP of 299, designed 
+for air-cooled and water-cooled chillers, heat pumps, and high ambient 
+air conditioning systems. R515B is used in various industrial and com­
+mercial refrigeration applications, such as air-cooled and water-cooled 
+chillers, heat pumps, and high ambient air conditioning systems. The 
+low GWP of R515B also makes it an ideal choice for environmentally 
+conscious projects and green building applications. Machine learning is 
+a field of study that integrates elements of artificial intelligence, statis­
+tics, statistical modeling, and predictive analysis to derive insights from 
+available data. The objective of this field is to construct models that can 
+make predictions for novel and unanticipated data by learning from 
+provided input and output samples. The present study concerns the 
+prediction of direct thermodynamic properties of the R515B refrigerant, 
+including the enthalpy, entropy, and specific volume at different tem­
+perature and pressure conditions using the SMOGN data augmentation 
+method. The prediction process employs machine learning algorithms, 
+including XGBR, KNN, RF, LGBM, and CatBoost. The efficacy of the 
+prediction models is assessed by a comparative analysis of the data 
+predicted by machine learning methods and the actual data. The key 
+findings of the study are as follows: 
+
+• In the test predictions of h, s, and vv of R515B refrigerant in the su­
+perheated vapor state, the best result was obtained with the CatBoost 
+algorithm in the analysis using the SMOGN data augmentation 
+method. In the CatBoost model with SMOGN, R² values were ob­
+tained as 0.9990 for h, 0.9983 for s, and 0.9999 for vv.
+
+• In the analysis for saturated vapor states, the KNN algorithm showed 
+the best performance with the SMOGN data augmentation method. 
+The R² values of the KNN model with SMOGN applied were 0.9997 
+for hsv, 0.9956 for ssv and 0.9981 for vvsv.
+• When the saturated liquid cases were analyzed, it was seen that the 
+most successful results were obtained when SMOGN data augmen­
+tation was applied. For saturated liquid, the RF algorithm gave the 
+best results in the SMOGN-assisted analysis. The R² values of the RF 
+model are 0.9997 for hliq, 0.9997 for sliq, and 0.9996 for vvliq.
+• In general, in the analyses performed with the SMOGN data 
+augmentation method, CatBoost, KNN, and RF algorithms stand out 
+with low error and high prediction accuracy under the relevant 
+conditions.
+
+The SMOGN data augmentation method yielded successful results, 
+demonstrating a significant improvement in the predictive performance 
+of machine learning models for the thermodynamic properties of R515B 
+refrigerant. It is anticipated that in the future, machine learning methods 
+will continue to offer a significant advantage for refrigeration and 
+heating systems, enabling more accurate and faster prediction of 
+refrigerant properties. These methods reduce the need for experimental 
+analysis by modeling the thermodynamic properties of new fluids, thus 
+saving time and cost. They can also provide valuable insights to optimize 
+system performance with different fluid pairs and improve energy effi­
+ciency. In this way, machine learning is driving industry standards for­
+ward by contributing to developing more sustainable refrigeration 
+solutions in terms of environmental impact and energy efficiency. In 
+further studies, optimized Convolutional Neural Network architectures 
+will be implemented to increase the success of different refrigerants.
+
+Funding
+
+No funding was received.
+
+CRediT authorship contribution statement
+
+Melike Siseci Cesmeli: Writing – review & editing, Writing – orig­
+inal draft, Data curation, Conceptualization.
+
+Declaration of interests
+
+The authors declare that they have no known competing financial 
+interests or personal relationships that could have appeared to influence 
+the work reported in this paper.
+
+References
+
+Akyol, S., Das, M., Alatas, B., 2023. Modeling the energy consumption of R600a gas in a 
+refrigeration system with new explainable artificial intelligence methods based on 
+hybrid optimization. Biomimetics 8, 397. https://doi.org/10.3390/ 
+biomimetics8050397.
+Albrechtsen, M.M., Bagger, A., 2025. Electrochemical CO2 reduction: predicting the 
+selectivity. Curr. Opin. Electrochem. 50, 101642. https://doi.org/10.1016/j. 
+coelec.2025.101642.
+Al-Jubouri, B., Desiati, I., Wijanarko, W., Espallargas, N., 2025. An imbalance regression 
+approach to toxicity prediction of chemicals for potential use in environmentally 
+acceptable lubricants. ACS. Appl. Mater. Interfaces. 17, 16725–16737. https://doi. 
+org/10.1021/acsami.4c10622.
+Al-Sayyab, A.K.S., Navarro-Esbrí, J., Mota-Babiloni, A., 2022. Energy, exergy, and 
+environmental (3E) analysis of a compound ejector-heat pump with low GWP 
+refrigerants for simultaneous data center cooling and district heating. Int. J. Refrig. 
+133, 61–72. https://doi.org/10.1016/j.ijrefrig.2021.09.036.
+Amar, M.N., Ghriga, M.A., Ouaer, H., El Amine Ben Seghier, M., Pham, B.T., Andersen, P. 
+Ø., 2020. Modeling viscosity of CO2 at high temperature and pressure conditions. 
+J. Nat. Gas. Sci. Eng. 77, 103271. https://doi.org/10.1016/j.jngse.2020.103271.
+Babarinde, T.O., Akinlabi, S.A., Madyira, D.M., Ekundayo, F.M., Adedeji, P.A., 2020. 
+Dataset of experimental and adaptive neuro-fuzzy inference system (ANFIS) model 
+prediction of R600a/MWCNT nanolubricant in a vapour compression system. Data 
+Br. 32, 106316. https://doi.org/10.1016/j.dib.2020.106316.
+Belman-Flores, J.M., Ledesma, S., 2015. Statistical analysis of the energy performance of 
+a refrigeration system working with R1234yf using artificial neural networks. Appl. 
+Therm. Eng. 82, 8–17. https://doi.org/10.1016/j.applthermaleng.2015.02.061.
+
+M. Siseci Cesmeli                                                                                                                                                                                                                                
+International Journal of Refrigeration 179 (2025) 44–59 
+
+58 
+
+=== SAYFA 16 ===
+Belman-Flores, J.M., Mota-Babiloni, A., Ledesma, S., Makhnatch, P., 2017. Using ANNs 
+to approach to the energy performance for a small refrigeration system working with 
+R134a and two alternative lower GWP mixtures. Appl. Therm. Eng. 127, 996–1004. 
+https://doi.org/10.1016/j.applthermaleng.2017.08.108.
+Bhesania, A.S., Sirk, T.W., Rinderspacher, B.C., Benvenuto, M., Kubota, M., 
+Chowdhury, S.C., Gillespie, J.W., 2025. Optimisation of silane chemistry with 
+machine learning and molecular dynamics. Mol. Simul. 51, 229–241. https://doi. 
+org/10.1080/08927022.2025.2470804.
+Bilen, K., Is¸ık, B., Da˘gıdır, K., Arcaklıo˘glu, E., 2023. Thermodynamic analysis of usage of 
+R134a, R1234yf, R450A, R513A, and R515B in the mechanical vapor compression 
+refrigeration system. J. Fac. Eng. Archit. Gazi Univ. 39, 161–176. https://doi.org/ 
+10.17341/GAZIMMFD.1203826.
+Branco, P., Ribeiro, R.P., Torgo, L., Krawczyk, B., Moniz, N., 2017. SMOGN: a pre- 
+processing approach for imbalanced regression. Proc. Mach. Learn. Res.
+Breiman, L., 2001. Random forests. Mach. Learn. 45, 5–32. https://doi.org/10.1023/A: 
+1010933404324.
+Chen, T., Guestrin, C., 2016. XGBoost: a scalable tree boosting system. In: Proceedings of 
+the ACM SIGKDD International Conference on Knowledge Discovery and Data 
+Mining. Association for Computing Machinery, pp. 785–794. https://doi.org/ 
+10.1145/2939672.2939785.
+Chervil, R., 2023. HVAC: Regression model For Predicting Overall System Performance 
+For Large Water-Cooled Centrifugal Chillers Using Low Global Warming Potential 
+Refrigerant. The School of Engineering and Applied Science of The George 
+Washington University, Washington. 
+Conte, R., Azzolin, M., Bernardinello, S., Del Col, D., 2023. Experimental investigation of 
+large scroll compressors working with six low-GWP refrigerants. Therm. Sci. Eng. 
+Prog. 44, 102043. https://doi.org/10.1016/j.tsep.2023.102043.
+Cover, T., Hart, P.E., 1967. Nearest neighbor pattern classification. IEEE Trans. Inf. 
+Theory. 13, 21–27.
+Diani, A., Liu, Y., Wen, J., Rossetto, L., 2022. Experimental investigation on the flow 
+condensation of R450A, R515B, and R1234ze(E) in a 7.0 mm OD micro-fin tube. Int. 
+J. Heat. Mass Transf. 196, 123260. https://doi.org/10.1016/j. 
+ijheatmasstransfer.2022.123260.
+Dikmen, E., Yıldırım, R., S¸ahin, A.S¸., 2023. Estimation of thermodynamic properties of 
+environmentally friendly new-generation R515B and R450A as an alternative to 
+R134a. Environ. Sci. Pollut. Res. 30, 65267–65282. https://doi.org/10.1007/ 
+S11356-023-26920-7/.
+Ghanbarpour, M., Mota-Babiloni, A., Makhnatch, P., Badran, B.E., Rogstam, J., 
+Khodabandeh, R., 2021. ANN modeling to analyze the R404A replacement with the 
+low GWP alternative R449A in an indirect supermarket refrigeration system. Appl. 
+Sci. 11, 11333. https://doi.org/10.3390/app112311333.
+Honeywell, 2024. SOLSTICE® N15 (R-515B). European Refrigerants. |URL. 
+
+https://www.honeywell-refrigerants. 
+com/europe/product/solstice-n15-r-515b/(accessed.3.16.24).
+Huang, L., Gariepy, Z., Halpren, E., Du, L., Shan, C.H., Yang, C., Chen, Z.W., Singh, C.V., 
+2025. Bayesian learning aided theoretical optimization of IrPdPtRhRu high entropy 
+alloy catalysts for the hydrogen evolution reaction. Small. Methods 9, 2401224. 
+https://doi.org/10.1002/smtd.202401224.
+Karimanzira, D., 2024. Probabilistic uncertainty consideration in regionalization and 
+prediction of groundwater nitrate concentration. Knowledge 4, 462–480. https:// 
+doi.org/10.3390/knowledge4040025.
+Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q., Liu, T.-Y., 2017. 
+LightGBM: a highly efficient gradient boosting decision tree. Advances in Neural 
+Information Processing Systems, pp. 3147–3155.
+Ledesma, S., Belman-Flores, J.M., 2014. Application of artificial neural networks for 
+generation of energetic maps of a variable speed compression system working with 
+R1234yf. Appl. Therm. Eng. 69, 105–112. https://doi.org/10.1016/j. 
+applthermaleng.2014.04.050.
+Makhnatch, P., Mota-Babiloni, A., L´opez-Belchí, A., Khodabandeh, R., 2019. R450A and 
+R513A as lower GWP mixtures for high ambient temperature countries: 
+
+experimental comparison with R134a. Energy 166, 223–235. https://doi.org/ 
+10.1016/j.energy.2018.09.001.
+Mateu-Royo, C., Mota-Babiloni, A., Navarro-Esbrí, J., Barrag´an-Cervera, ´A., 2021. 
+Comparative analysis of HFO-1234ze(E) and R-515B as low GWP alternatives to 
+HFC-134a in moderately high temperature heat pumps. Int. J. Refrig. 124, 197–206. 
+https://doi.org/10.1016/j.ijrefrig.2020.12.023.
+¨Orgen Düden, F.K., Dikmen, E., S¸encan S¸ ahin, A., 2023. Energy, exergy environment and 
+environmental economic analysis of the vapor compression refrigeration system 
+working with R513A and R515B refrigerants instead of R134a. J. Tech. Sci. 13, 
+34–40. https://doi.org/10.35354/tbed.1127021.
+Pektezel, O., Acar, H.I., 2023. Experimental comparison of R290 and R600a and 
+prediction of performance with machine learning algorithms. Sci. Technol. Built 
+Env. 29, 508–522. https://doi.org/10.1080/23744731.2023.2197815.
+Pence, I., Yıldırım, R., Siseci Cesmeli, M., Güng¨or, A., Akyüz, A., 2023. Evaluation of 
+machine learning approaches for estimating thermodynamic properties of new 
+generation refrigerant R513A. Sustain. Energy Technol. Assess. 55, 102973. https:// 
+doi.org/10.1016/j.seta.2022.102973.
+Prokhorenkova, L., Gusev, G., Vorobev, A., Dorogush, A.V., Gulin, A., 2018. CatBoost: 
+unbiased boosting with categorical features. In: Bengio, S., Wallach, H., 
+Larochelle, H., Grauman, K., Cesa-Bianchi, N., Garnett, R. (Eds.), Advances in Neural 
+Information Processing Systems. Curran Associates, Inc.
+S¸ahin, A.S¸., Kovaci, T., Dikmen, E., 2021. A GEP-based model approach for estimating 
+thermodynamic properties of R513A refrigerant. El-Cezeri 8, 376–388. https://doi. 
+org/10.31202/ECJSE.814527.
+Senthilkumar, A., Anderson, A., Alagarsamy, S., 2022. Performance enhancement and 
+ANN prediction of R600a vapour compression refrigeration system using CuO/Sio2 
+hybrid nanolubricants: an energy conservation approach. Neural Comput. Appl. 34, 
+4923–4935. https://doi.org/10.1007/s00521-021-06681-5.
+S¨ozen, A., ¨Ozalp, M., Arcaklio˘glu, E., 2007. Calculation for the thermodynamic 
+properties of an alternative refrigerant (R508b) using artificial neural network. Appl. 
+Therm. Eng. 27, 551–559. https://doi.org/10.1016/j.applthermaleng.2006.06.003.
+Vaferi, B., Lashkarbolooki, M., Esmaeili, H., Shariati, A., 2018. Toward artificial 
+intelligence-based modeling of vapor liquid equilibria of carbon dioxide and 
+refrigerant binary systems. J. Serb. Chem. Soc. 83, 199–211. https://doi.org/ 
+10.2298/JSC170519088V.
+Wen, Z., Wang, Q., Ma, Y., Jacinthe, P.A., Liu, G., Li, S., Shang, Y., Tao, H., Fang, C., 
+Lyu, L., Zhang, B., Song, K., 2024. Remote estimates of suspended particulate matter 
+in global lakes using machine learning models. Int. Soil Water Conserv. Res. 12, 
+200–216. https://doi.org/10.1016/j.iswcr.2023.07.002.
+Xie, W., Yu, Q., Fang, W., Zhang, X., Geng, J., Tang, J., Jing, W., Liu, M., Ma, Z., Yang, J., 
+Bi, J., 2024. Data-driven approaches linking wastewater and source estimation 
+hazardous waste for environmental management. Nat. Commun. 15, 5432. https:// 
+doi.org/10.1038/s41467-024-49817-6.
+Yang, Z., Feng, B., Ma, H., Zhang, L., Duan, C., Liu, B., Zhang, Y., Chen, S., Yang, Z., 
+2021. Analysis of lower GWP and flammable alternative refrigerants. Int. J. Refrig. 
+126, 12–22. https://doi.org/10.1016/j.ijrefrig.2021.01.022.
+Yıldırım, R., S¸encan S¸ ahin, A., 2023a. Determination with data mining approach of 
+thermodynamic properties of R471A as new HFO refrigerant. J. Therm. Anal. 
+Calorim. 148, 6243–6255. https://doi.org/10.1007/s10973-023-12103-6.
+Yıldırım, R., S¸ encan S¸ahin, A., 2023b. Prediction of energy and exergy performance for 
+subcooled and superheated vapor compression refrigeration system working with 
+new generation refrigerants. Sustain. Energy Technol. Assess. 57, 103177. https:// 
+doi.org/10.1016/j.seta.2023.103177.
+Yıldırım, R., S¸encan S¸ ahin, A., Dikmen, E., 2022. Comparative energetic, exergetic, 
+environmental and enviroeconomic analysis of vapour compression refrigeration 
+systems using R515B as substitute for R134a. Int. J. Thermodyn. 25, 125–133. 
+https://doi.org/10.5541/ijot.1011622.
+Yılmaz, F., ¨Ozdemir, A., S¸encan S¸ ahin, A., Selbas¸, R., 2014. Prediction of thermodynamic 
+and thermophysical properties of carbon dioxide. J. Thermophys. Heat. Trans. 28, 
+491–498. https://doi.org/10.2514/1.T4042.
+
+M. Siseci Cesmeli                                                                                                                                                                                                                                
+International Journal of Refrigeration 179 (2025) 44–59 
+
+59 
