@@ -16,6 +16,10 @@ test_notebook.py
 inspect_data.py
 generate_notebook.py
 
+# Reference documents (Hocanın makaleleri - GitHub'a yüklenmez)
+docs/*.pdf
+docs/article_reference.txt
+
 # OS Files
 .DS_Store
 Thumbs.db
